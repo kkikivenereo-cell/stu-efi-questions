@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Law — Estates & Future Interests Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1b2d;
+    --navy2: #162338;
+    --navy3: #1e3050;
+    --blue: #2563eb;
+    --blue-light: #3b82f6;
+    --gold: #f59e0b;
+    --gold-light: #fbbf24;
+    --green: #10b981;
+    --green-bg: #064e3b;
+    --red: #ef4444;
+    --red-bg: #450a0a;
+    --white: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --card-hover: rgba(255,255,255,0.07);
+    --radius: 12px;
+    --font-serif: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo { font-family: var(--font-serif); font-size: 18px; color: var(--gold); letter-spacing: 0.02em; }
+  .subject-badge {
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .score-display {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .score-display span { color: var(--white); font-weight: 600; }
+  .progress-pill {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; height: calc(100vh - 56px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--navy2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 16px 10px;
+  }
+  .q-list { flex: 1; }
+  .q-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .q-item:hover { background: var(--card-hover); color: var(--white); }
+  .q-item.active {
+    background: rgba(37,99,235,0.15);
+    border-left-color: var(--blue);
+    color: var(--white);
+  }
+  .q-item.correct { border-left-color: var(--green); }
+  .q-item.correct .q-dot { background: var(--green); }
+  .q-item.incorrect { border-left-color: var(--red); }
+  .q-item.incorrect .q-dot { background: var(--red); }
+  .q-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .q-num { font-size: 12px; font-weight: 600; min-width: 28px; }
+  .q-preview { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+
+  .sidebar-stats {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
+  .stat-label { color: var(--muted); }
+  .stat-val { font-weight: 600; }
+  .stat-val.green { color: var(--green); }
+  .stat-val.red { color: var(--red); }
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    height: 5px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--gold));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .q-number-badge {
+    background: var(--blue);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .question-stem {
+    flex: 1;
+  }
+  .stem-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .stem-scenario {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+  .stem-question {
+    font-size: 15px;
+    font-weight: 500;
+    color: #cbd5e1;
+    background: rgba(37,99,235,0.08);
+    border-left: 3px solid var(--blue);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* ── ANSWER CHOICES ── */
+  .choices-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .choice:hover:not(.disabled) {
+    border-color: rgba(37,99,235,0.5);
+    background: rgba(37,99,235,0.08);
+  }
+  .choice.selected {
+    border-color: var(--blue);
+    background: rgba(37,99,235,0.12);
+  }
+  .choice.correct-answer {
+    border-color: var(--green) !important;
+    background: rgba(16,185,129,0.1) !important;
+  }
+  .choice.wrong-answer {
+    border-color: var(--red) !important;
+    background: rgba(239,68,68,0.1) !important;
+  }
+  .choice.disabled { cursor: default; }
+  .choice-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .choice.selected .choice-letter { background: var(--blue); color: white; }
+  .choice.correct-answer .choice-letter { background: var(--green); color: white; }
+  .choice.wrong-answer .choice-letter { background: var(--red); color: white; }
+  .choice-text { font-size: 14px; line-height: 1.5; padding-top: 3px; }
+
+  /* ── EXPLANATION ── */
+  .explanation {
+    display: none;
+    border-radius: var(--radius);
+    border: 1.5px solid;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  .explanation.show { display: block; }
+  .explanation.correct-exp {
+    border-color: rgba(16,185,129,0.4);
+    background: rgba(16,185,129,0.06);
+  }
+  .explanation.incorrect-exp {
+    border-color: rgba(239,68,68,0.4);
+    background: rgba(239,68,68,0.06);
+  }
+  .exp-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .exp-icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .correct-exp .exp-icon { background: var(--green); }
+  .incorrect-exp .exp-icon { background: var(--red); }
+  .exp-text { font-size: 13px; line-height: 1.6; color: #cbd5e1; }
+  .exp-answer {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--blue-light); }
+  .btn-primary:disabled { background: rgba(37,99,235,0.3); cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+
+  .nav-center { font-size: 13px; color: var(--muted); }
+
+  /* ── RESULTS SCREEN ── */
+  .results-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 24px;
+    padding: 48px;
+    min-height: 400px;
+  }
+  .results-screen.show { display: flex; }
+  .results-title { font-family: var(--font-serif); font-size: 36px; }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 6px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(245,158,11,0.08);
+  }
+  .score-pct { font-family: var(--font-serif); font-size: 40px; color: var(--gold); line-height: 1; }
+  .score-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .results-breakdown {
+    display: flex;
+    gap: 32px;
+    font-size: 14px;
+  }
+  .rb-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .rb-num { font-size: 28px; font-weight: 700; }
+  .rb-label { color: var(--muted); font-size: 12px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">PropertyBar</div>
+    <div class="subject-badge">Estates &amp; Future Interests</div>
+  </div>
+  <div class="topbar-right">
+    <div class="score-display">Score: <span id="topScore">—</span></div>
+    <div class="progress-pill" id="topProgress">Question 1 of 200</div>
+  </div>
+</div>
+
+<!-- APP BODY -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">All Questions</div>
+    <div class="q-list" id="qList"></div>
+    <div class="sidebar-stats">
+      <div class="stat-row">
+        <span class="stat-label">Correct</span>
+        <span class="stat-val green" id="statCorrect">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Incorrect</span>
+        <span class="stat-val red" id="statIncorrect">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Remaining</span>
+        <span class="stat-val" id="statRemaining">200</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainArea">
+    <!-- Question view -->
+    <div id="questionView">
+      <div class="question-header">
+        <div class="q-number-badge" id="qBadge">1</div>
+        <div class="question-stem">
+          <div class="stem-label">Fact Pattern</div>
+          <div class="stem-scenario" id="stemScenario"></div>
+          <div class="stem-question" id="stemQuestion"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="choices-label" id="choicesLabel">Select the best answer</div>
+        <div class="choices" id="choicesContainer"></div>
+      </div>
+
+      <div class="explanation" id="explanationBox">
+        <div class="exp-header">
+          <div class="exp-icon" id="expIcon"></div>
+          <span id="expTitle"></span>
+        </div>
+        <div class="exp-text" id="expText"></div>
+        <div class="exp-answer" id="expAnswer"></div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" id="btnPrev" onclick="navigate(-1)">← Previous</button>
+        <div class="nav-center" id="navCenter"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" id="btnSubmit" onclick="submitAnswer()">Submit Answer</button>
+          <button class="btn btn-gold" id="btnNext" onclick="navigate(1)" style="display:none">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results view -->
+    <div class="results-screen" id="resultsView">
+      <div class="results-title">Practice Complete! 🎉</div>
+      <div class="score-circle">
+        <div class="score-pct" id="resPct">—</div>
+        <div class="score-sub" id="resRaw">—</div>
+      </div>
+      <div class="results-breakdown">
+        <div class="rb-item"><div class="rb-num green" id="resCorrect">0</div><div class="rb-label">Correct</div></div>
+        <div class="rb-item"><div class="rb-num red" id="resIncorrect">0</div><div class="rb-label">Incorrect</div></div>
+        <div class="rb-item"><div class="rb-num" id="resSkipped">0</div><div class="rb-label">Unanswered</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="restartQuiz()">Restart All Questions</button>
+      <button class="btn btn-ghost" onclick="reviewIncorrect()">Review Incorrect Only</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// QUESTION DATA — EXACT PROFESSOR TEXT
+// ═══════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  // ── SECTION 6 ──
+  {
+    id: 1,
+    scenario: 'O conveys Blackacre "to Arthur and his heirs."',
+    question: "What is Arthur's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: 'The words "to Arthur" are words of purchase. The words "and his heirs" are words of limitation that designate Arthur\'s estate as a fee simple absolute.',
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 2,
+    scenario: 'O conveys Blackacre "to Arthur and his heirs."',
+    question: "What is the estate of Arthur's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: '"And his heirs" are words of limitation; they give no estate to the heirs.',
+    answerLabel: "L. None"
+  },
+  {
+    id: 3,
+    scenario: 'O conveys Blackacre "to Arthur for life." Arthur then conveys his interest "to Barbara."',
+    question: "What is Barbara's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "O conveys a life estate to Arthur. Arthur's estate when it is transferred to Barbara continues to be measured by Arthur's life.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 4,
+    scenario: 'O conveys Blackacre "to Arthur for life." Arthur then conveys his interest "to Barbara."',
+    question: "If Barbara were to die after Arthur's conveyance but before the death of Arthur, what is the estate of Barbara's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "Barbara's estate is measured by Arthur's life. Since a life estate pur autre vie is inheritable, this estate is inherited by Barbara's heirs.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 5,
+    scenario: 'O conveys Blackacre "to Arthur for life." Arthur then conveys his interest "to Barbara."',
+    question: "If Arthur were to die after Arthur's conveyance but before the death of Barbara, what is Barbara's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "Barbara's estate is measured by Arthur's life. When Arthur dies, the estate ends.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 6,
+    scenario: 'O conveys "to A for ten years."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "A",
+    explanation: "O retains a present interest in fee simple absolute. In essence, O as landlord has given a lease to A as tenant.",
+    answerLabel: "A. Term of years"
+  },
+  {
+    id: 7,
+    scenario: 'O conveys "to John and his heirs until Abby graduates from law school, then to David and his heirs."',
+    question: "What is John's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "It does not matter whether words of condition or words of duration are used in the condition subsequent when the estate is subject to an executory limitation.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  {
+    id: 8,
+    scenario: 'O conveys "to A to have and to hold during the life of B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "B's life measures the duration of A's estate. If A dies without transferring her estate, A's heirs inherit the estate, which continues to last until the death of B.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  // ── SECTION 13 ──
+  {
+    id: 9,
+    scenario: 'O conveys "to A for forty-nine years or until the land lies fallow, whichever is first."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: 'The duration of the estate is limited to forty-nine years and may be terminated before that time by a condition ("until the land lies fallow"). It is a nonfreehold estate. O retains a present interest in fee simple absolute subject to this term of years.',
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 10,
+    scenario: 'O conveys "to A and her heirs on her mother\'s side."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "Attempted restrictions of the words of limitation for a fee simple estate have no legal effect.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 11,
+    scenario: 'O conveys "to A for life, but if A divorces, then to O."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "F",
+    explanation: 'The "but if" language in the condition, coupled with the fact that the condition is followed by an estate in the grantor, creates this estate.',
+    answerLabel: "F. Life estate subject to condition subsequent"
+  },
+  {
+    id: 12,
+    scenario: 'O conveys "to A and his heirs as long as this old house remains standing, then to O."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: 'The "as long as" language in the condition, coupled with the fact that the condition is followed by an estate in the grantor, creates this estate.',
+    answerLabel: "I. Fee simple determinable"
+  },
+  {
+    id: 13,
+    scenario: 'O conveys "to A, but if A makes this property something other than a residence, then to B for ten years."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: 'The "but if" condition is not designed to cut short A\'s freehold estate. If it occurs, it will cut short A\'s possession to give B a term of ten years, and A\'s freehold estate will continue to exist concurrently with the nonfreehold estate in B.',
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 14,
+    scenario: 'O conveys "to A for life, but if A gets married, then to B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: "Regardless of the language used in the condition, the mere fact that the occurrence of the condition will cut short A's estate in favor of a grantee creates this estate.",
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  {
+    id: 15,
+    scenario: 'O conveys "to the heirs of A."',
+    question: "What is the estate of the heirs of A?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: '"To the heirs of A" are words of purchase. There are no words of limitation. Therefore, the estate is a fee simple. Note the difference between this conveyance and the conveyance "to A and her heirs," where the words "and her heirs" are words of limitation.',
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 16,
+    scenario: 'O conveys "to A for life as long as the house on the property remains standing." After the conveyance, A dies and leaves all her property "to B" in her will. The house is still standing on the property.',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "When A died, her life estate determinable ended.",
+    answerLabel: "L. None"
+  },
+  // ── SECTION 7 ──
+  {
+    id: 17,
+    scenario: 'O conveys Blackacre "to A for life." A then gives Blackacre "to B and her heirs" as a gift.',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "A had only a life estate. Despite the words of limitation indicating a fee simple in A's conveyance, A can only convey what she has.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 18,
+    scenario: 'O gives Blackacre as a gift "to A for life as long as she maintains the property; otherwise it is to revert to O."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: 'The "as long as" language in the condition, coupled with the fact that the occurrence of the condition will cut short A\'s estate in favor of the grantor, creates this estate. The language indicating that the property will revert to O is consistent with this classification. If the language were that O would have a right to reenter the property, then it could be argued that the estate would be a life estate subject to condition subsequent.',
+    answerLabel: "E. Life estate determinable"
+  },
+  {
+    id: 19,
+    scenario: 'O conveys "to A and his heirs." Then A conveys "to B and her heirs."',
+    question: "What is the estate of B's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "The first conveyance gives A a fee simple absolute. The second conveyance gives B a fee simple absolute. Although B's estate is inheritable by B's heirs, it is not an estate that they presently own. The words \"and her heirs\" are words of limitation.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 20,
+    scenario: "O conveys \"to A for the life of B.\" Then A dies, leaving B as her only heir.",
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "C",
+    explanation: "O's conveyance gives A a life estate pur autre vie. When A dies, her estate is inherited by B. Since B now has a life estate measured by his own life, he has a life estate.",
+    answerLabel: "C. Life estate"
+  },
+  // ── SECTION 14 ──
+  {
+    id: 21,
+    scenario: 'O conveys "to A, but if A divorces, then the property is to go back to O." O reenters the property even though A has not divorced.',
+    question: "What is A's estate after O's reentry?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: 'The "but if" language in the condition, coupled with the fact that the condition is followed by an estate in the grantor, creates this estate. The fact that O has reentered before the occurrence of the condition does not affect A\'s ownership. O is a trespasser. O\'s reentry must occur after the condition, not before.',
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  {
+    id: 22,
+    scenario: 'O conveys "to A, but if A divorces, then the property is to go back to O." A divorces, but O has not yet reentered the property.',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: "The condition has occurred, but the fact that O has not reentered keeps the ownership in A's hands.",
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  {
+    id: 23,
+    scenario: 'O conveys "to A as long as A does not divorce, then the property is to go back to O." A divorces, but O has not yet reentered the property.',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: 'The "as long as" language in the condition, coupled with the fact that the condition is followed by an estate in the grantor, creates this estate. When the condition occurs, the estate is automatically terminated in favor of the grantor even without her reentry.',
+    answerLabel: "L. None"
+  },
+  {
+    id: 24,
+    scenario: 'O conveys "to A for life." A then conveys "to B for ten years."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "A's life estate limits B's term of years so that if A dies before the ten years have passed, the term of years terminates.",
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 25,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then B shall have the right to reenter and retake the property as of his own estate."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: 'The "but if" condition is designed to cut short A\'s freehold estate. If it occurs, it will cut short A\'s freehold estate in favor of B.',
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  {
+    id: 26,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then B shall have the right to reenter and retake the property as of his own estate."',
+    question: "If A divorces and B does not reenter the property, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "The right of reentry language is ineffective to create a right of reentry in a grantee. When the condition occurs, A's estate is terminated automatically, whether or not B chooses to reenter.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 27,
+    scenario: 'O conveys "to A for life to have during the time the property is used as a farm, then to B subject to a term of ten years in C."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: 'The "during" condition is designed to cut short A\'s freehold estate in favor of B if the property is not used as a farm.',
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  {
+    id: 28,
+    scenario: 'O conveys "to A for life to have during the time the property is used as a farm, then to B subject to a term of ten years in C."',
+    question: "If A stops using the property as a farm, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: 'There are no words of limitation accompanying the words of purchase "to B" and no condition that can be used to cut off B\'s estate.',
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 29,
+    scenario: 'O conveys "to A for life to have during the time the property is used as a farm, then to B subject to a term of ten years in C."',
+    question: "If A stops using the property as a farm, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "A",
+    explanation: "C gets a nonfreehold estate that runs concurrently with B's freehold estate.",
+    answerLabel: "A. Term of years"
+  },
+  // ── SECTION 8 ──
+  {
+    id: 30,
+    scenario: 'O dies while his mother is alive and in his will he gives "to my heirs on my father\'s side for the life of my mother."',
+    question: "What is the estate of the heirs on the mother's side?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: 'The words "to my heirs on my father\'s side" are words of purchase, and therefore the designation excludes the heirs on the mother\'s side.',
+    answerLabel: "L. None"
+  },
+  {
+    id: 31,
+    scenario: 'O dies while his mother is alive and in his will he gives "to my heirs on my father\'s side for the life of my mother."',
+    question: "What is the estate of the heirs on the father's side?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: 'The words of limitation are "for the life of my mother."',
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 32,
+    scenario: 'O conveys Blackacre "to A and her heirs." A then conveys Blackacre "to B for life." B then dies and leaves Blackacre in his will "to C."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "B had only a life estate and therefore, upon her death, did not have Blackacre to give.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 33,
+    scenario: 'O conveys Blackacre "to A and her heirs to have while the house remains standing on the property; otherwise Blackacre shall revert to O."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: 'The durational "while" condition, if violated, cuts short A\'s freehold estate in favor of the grantor, O.',
+    answerLabel: "I. Fee simple determinable"
+  },
+  {
+    id: 34,
+    scenario: 'O conveys Blackacre "to A and her heirs to have while the house remains standing on the property; otherwise Blackacre shall revert to O."',
+    question: "If a fire destroys the house on the property, what is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "A's estate is cut short in favor of the grantor, O. O's estate, on the other hand, has no conditions that can be used to cut it short, thus making it absolute.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 35,
+    scenario: 'O conveys Blackacre "to A for life." A then conveys Blackacre "to B so long as the property is not used as a tavern."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: 'A had only a life estate to convey. When she conveyed it, she gave a life estate pur autre vie. A conveyed it with a durational condition subsequent that does not specify who gets the estate after the condition subsequent has happened. Therefore, if the condition happens, it will revert automatically to the grantor, A. The language of the condition, expressed in the words "so long as," is important to determine whether B gets an estate subject to condition subsequent or an estate determinable. Both estates have conditions subsequent, but only one uses the term "condition subsequent" in its name. Since the language of the condition is durational, the estate is an estate determinable. Therefore, B has a life estate pur autre vie determinable.',
+    answerLabel: "M. None of the above is correct (life estate pur autre vie determinable)"
+  },
+  {
+    id: 36,
+    scenario: 'O conveys Blackacre "to A for life." A then conveys Blackacre "to B so long as the property is not used as a tavern."',
+    question: "If A is still alive when the property is used as a tavern, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "The occurrence of the condition subsequent automatically terminates B's estate.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 37,
+    scenario: 'O conveys Blackacre "to A for life." A then conveys Blackacre "to B so long as the property is not used as a tavern."',
+    question: "If A dies and the property is still not used as a tavern, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "B's life estate pur autre vie can last only while A is alive.",
+    answerLabel: "L. None"
+  },
+  // ── SECTION 15 / 8 ──
+  {
+    id: 38,
+    scenario: 'O conveys "to A provided that the old oak tree on the property remains standing for the next ten years; otherwise B shall have the right to enter the property."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: 'The condition subsequent, starting with the words "provided that," stands ready to cut short A\'s estate in favor of a grantee if it happens.',
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  {
+    id: 39,
+    scenario: 'O conveys "to A provided that the old oak tree on the property remains standing for the next ten years; otherwise B shall have the right to enter the property."',
+    question: "If the old oak tree falls in three years and B does not enter the property, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "The words giving B a right to enter do not have any legal effect other than to express a right of B's ownership. Even though B has not entered, when the condition happens, A automatically loses her estate in the property.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 40,
+    scenario: 'O conveys "to A provided that the old oak tree on the property remains standing for the next ten years; otherwise O shall have the right to enter the property."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: 'The condition subsequent, starting with the words "provided that," stands ready to cut short A\'s estate in favor of O if it happens and O enters. The particular type of fee simple is determined by the fact that the words of the condition are "words of condition" and not "words of duration."',
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  {
+    id: 41,
+    scenario: 'O conveys "to A provided that the old oak tree on the property remains standing for the next ten years; otherwise O shall have the right to enter the property."',
+    question: "If the old oak tree falls in three years and O does not enter the property, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: "The words giving O a right to enter express the legal effect of the fee simple subject to condition subsequent in A. The fee simple is not lost until both the condition subsequent occurs and the entry takes place. Because it has not yet taken place, A retains the fee simple subject to the condition subsequent.",
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  {
+    id: 42,
+    scenario: 'O conveys "to A so long as the old oak tree on the property does not fall within the next ten years; otherwise to B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: 'The condition subsequent, starting with the words "so long as," stands ready to cut short A\'s estate in favor of a grantee if it happens. Note that the classification of the words of the condition as "words of condition" or "words of duration" is not relevant when dealing with an estate subject to executory limitation.',
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  {
+    id: 43,
+    scenario: 'O conveys "to A so long as the old oak tree on the property does not fall within the next ten years; otherwise to B."',
+    question: "If the old oak tree falls in three years and B does not enter the property, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "B does not have to enter the property to own the property in fee simple absolute when the condition happens.",
+    answerLabel: "L. None"
+  },
+  // ── SECTION 9 ──
+  {
+    id: 44,
+    scenario: 'O conveys "to A so long as the old oak tree on the property does not fall within the next ten years; otherwise to O."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: 'The condition subsequent, starting with the words "so long as," stands ready to cut short A\'s estate in favor of O if it happens. The particular type of fee simple is determined by the fact that the words of the condition are "words of duration" and not "words of condition."',
+    answerLabel: "I. Fee simple determinable"
+  },
+  {
+    id: 45,
+    scenario: 'O conveys "to A so long as the old oak tree on the property does not fall within the next ten years; otherwise to O."',
+    question: "If the old oak tree falls in twelve years, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "The condition cannot be broken. Therefore, it disappears.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 46,
+    scenario: 'O conveys Blackacre "to A and his heirs." A dies without leaving any will.',
+    question: "What is the estate of A's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "When O conveys Blackacre, A gets a fee simple absolute. When A dies intestate, his heirs inherit Blackacre. Note that it was not until A died that the heirs took any estate.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 47,
+    scenario: 'O conveys Blackacre "to A for the life of X." A then conveys "to B." Then A dies, leaving C as her only heir. Then B dies, leaving D as his only heir. X is still alive.',
+    question: "After A's death and before B's death, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "O's conveyance gives A a life estate pur autre vie, measured by the life of X. A's conveyance gives B the same life estate pur autre vie, measured by the life of X. A's death has no legal effect on this conveyance because A no longer owns Blackacre.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 48,
+    scenario: 'O conveys Blackacre "to A for the life of X." A then conveys "to B." Then A dies, leaving C as her only heir. Then B dies, leaving D as his only heir. X is still alive.',
+    question: "After A's death and before B's death, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "C has nothing to inherit.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 49,
+    scenario: 'O conveys Blackacre "to A for the life of X." A then conveys "to B." Then A dies, leaving C as her only heir. Then B dies, leaving D as his only heir. X is still alive.',
+    question: "After B's death, what is D's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "D inherits B's estate upon B's death.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 50,
+    scenario: 'O conveys Blackacre "to A for the life of X." A then conveys "to B for twenty years." Then A dies, leaving C as her only heir. Then B dies, leaving D as his only heir. X is still alive.',
+    question: "After A's death and before B's death, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "O's conveyance gives A a life estate pur autre vie, measured by the life of X. A's conveyance gives B a nonfreehold estate while A retains the freehold. The condition subsequent making B's estate determinable is X's death. A's death does not change what B has.",
+    answerLabel: "B. Term of years determinable"
+  },
+  // ── SECTION 16 ──
+  {
+    id: 51,
+    scenario: 'O conveys Blackacre "to A for the life of X." A then conveys "to B for twenty years." Then A dies, leaving C as her only heir. Then B dies, leaving D as his only heir. X is still alive.',
+    question: "After A's death and before B's death, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "When A dies, C inherits A's life estate pur autre vie.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 52,
+    scenario: 'O conveys Blackacre "to A for the life of X." A then conveys "to B for twenty years." Then A dies, leaving C as her only heir. Then B dies, leaving D as his only heir. X is still alive.',
+    question: "After B's death, what is D's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "D inherits B's estate upon B's death.",
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 53,
+    scenario: 'O conveys "to A for life during the time the Empire State Building remains standing." A conveys "to B for the life of B."',
+    question: "What is A's estate before A conveys to B?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: 'The word "during" indicates a durational condition subsequent, and this fact, coupled with the fact that the condition is followed by an estate in the grantor, makes the life estate one that is determinable.',
+    answerLabel: "E. Life estate determinable"
+  },
+  {
+    id: 54,
+    scenario: 'O conveys "to A for life during the time the Empire State Building remains standing." A conveys "to B for the life of B."',
+    question: "What is B's estate after A conveys to B?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "When A conveys to B, B gets A's estate limited to B's life. Therefore, it is a life estate pur autre vie determinable. The life that defines this life estate is the first to die as between A and B.",
+    answerLabel: "M. None of the above is correct (life estate pur autre vie determinable)"
+  },
+  // ── SECTION 17 ──
+  {
+    id: 55,
+    scenario: 'O conveys "to A on condition that A never goes to business school."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: 'The words "on condition that" indicate a conditional condition subsequent. If A goes to business school, the condition is broken, and the estate will terminate upon the entry of O.',
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  {
+    id: 56,
+    scenario: 'O conveys "to A on condition that A never goes to business school."',
+    question: "If A goes to business school and then dies, what is the estate of A's heirs upon her death?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: "The estate is not over until O makes an entry or brings an action to recover the land. The heirs receive by intestate succession the same estate as A held, but will lose it upon O's entry or action to recover the land.",
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  {
+    id: 57,
+    scenario: 'O conveys Blackacre "to A for life if A never goes to law school."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "F",
+    explanation: 'The word "if" indicates a conditional condition subsequent. If A goes to law school, the estate is cut short by the happening of the condition subsequent and the entry of O.',
+    answerLabel: "F. Life estate subject to condition subsequent"
+  },
+  {
+    id: 58,
+    scenario: 'O conveys Blackacre "to A for life if A never goes to law school."',
+    question: "If A dies without going to law school, what is the estate of A's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "If A never goes to law school, the estate terminates at A's death because it is a life estate.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 59,
+    scenario: 'O conveys Blackacre "to A." Then A conveys Blackacre "to B." Then B conveys Blackacre "to C for life until the next president of the United States is elected." Then C conveys Blackacre "to D for fifteen years."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: 'The word "until" indicates a durational condition subsequent. The conveyance of the nonfreehold term of years to D does not change the nature of C\'s freehold estate.',
+    answerLabel: "E. Life estate determinable"
+  },
+  {
+    id: 60,
+    scenario: 'O conveys Blackacre "to A." Then A conveys Blackacre "to B." Then B conveys Blackacre "to C for life until the next president of the United States is elected." Then C conveys Blackacre "to D for fifteen years."',
+    question: "What is D's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "D's term of years is limited by two conditions subsequent, the end of C's life and the election of the next president.",
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 61,
+    scenario: 'O conveys "to A for life." Then A conveys "to B for the life of C."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "The life that defines this life estate is the first to die as between A and C.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  // ── SECTION 10 ──
+  {
+    id: 62,
+    scenario: 'O conveys "to A for life." Then A conveys "to B for the life of C." (continued)',
+    question: "If B then dies, what is the estate of B's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "The heirs inherit B's life estate pur autre vie, since neither A nor C is dead.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 63,
+    scenario: 'A and B are both presently confined to wheelchairs. O conveys "to A for life while A remains confined to a wheelchair." Then A conveys "to B for life while B remains confined to a wheelchair."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "B has a life estate pur autre vie determinable. The life that defines this life estate is the first to die as between A and B. The \"while\" condition is durational, and B has two of these conditions limiting his estate. If either A or B were no longer to be confined to a wheelchair, then the estate would end.",
+    answerLabel: "M. None of the above is correct (life estate pur autre vie determinable)"
+  },
+  {
+    id: 64,
+    scenario: 'A and B are both presently confined to wheelchairs. O conveys "to A for life while A remains confined to a wheelchair." Then A conveys "to B for life while B remains confined to a wheelchair."',
+    question: "If, one year later, A is no longer confined to a wheelchair, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "One of the limiting conditions has occurred.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 65,
+    scenario: 'Orville, a widower, conveys "to my son Stephen for life provided that Stephen puts a red rose on his mother\'s grave every year." Then Stephen conveys "to my brother Arthur."',
+    question: "What is Arthur's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: 'Orville conveyed a life estate subject to condition subsequent to Stephen, since the words of the condition, "provided that," are conditional language. Stephen then conveyed a life estate pur autre vie subject to condition subsequent to Arthur. Arthur\'s life estate is measured by Stephen\'s life.',
+    answerLabel: "M. None of the above is correct (life estate pur autre vie subject to condition subsequent)"
+  },
+  {
+    id: 66,
+    scenario: 'Orville, a widower, conveys "to my son Stephen for life provided that Stephen puts a red rose on his mother\'s grave every year." Then Stephen conveys "to my brother Arthur."',
+    question: "If, in the year following Stephen's conveyance, Arthur puts the rose on the mother's grave instead of Stephen, what is Arthur's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "The condition requires Stephen to put the rose on his mother's grave. The condition is broken, but Orville has not yet exercised his right of entry. Therefore, Arthur still has a life estate pur autre vie subject to condition subsequent. Arthur will have nothing after Orville exercises his right of entry.",
+    answerLabel: "M. None of the above is correct (life estate pur autre vie subject to condition subsequent)"
+  },
+  {
+    id: 67,
+    scenario: 'O conveys "to A for life." Then A conveys "to B for ten years." Three years later A dies.',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "B's estate can last no longer than the estate of his grantor. Therefore, when A conveyed a term of years to B it was determinable, and the condition subsequent, A's death, has happened, thus terminating B's term of years.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 68,
+    scenario: 'O conveys Blackacre "to A for the life of X provided, however, that A never gets married; otherwise to O." Then A conveys Blackacre "to B." Then B conveys Blackacre "to C."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: 'The words of the condition, "provided, however," are conditional language, and the condition is followed by an estate in the grantor. Therefore, A received a life estate pur autre vie subject to condition subsequent. C has the same estate as A had.',
+    answerLabel: "M. None of the above is correct (life estate pur autre vie subject to condition subsequent)"
+  },
+  // ── SECTION 11 ──
+  {
+    id: 69,
+    scenario: 'O conveys Blackacre "to A if A does not divorce; otherwise to O." Then A, who was married at the time of the conveyance, divorces. Then A conveys Blackacre "to B for life."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "F",
+    explanation: 'O conveys a fee simple subject to condition subsequent to A, since the condition starts with "if," which is conditional language, and the condition is followed by an estate in the grantor. The condition is broken when A divorces, but O does not exercise his right of entry. Therefore, A still has an estate to convey to B, which he does but limits it to B\'s life.',
+    answerLabel: "F. Life estate subject to condition subsequent"
+  },
+  {
+    id: 70,
+    scenario: 'O conveys "to A for life." Then A conveys "to B and his heirs." Then B conveys "to C for life." Then C conveys "to D."',
+    question: "What is D's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "O conveys to A a life estate. A conveys to B a life estate pur autre vie. Even though the words of limitation, \"and his heirs,\" indicate a fee simple, A does not have anything more to give than his own life estate. B's life estate pur autre vie is measured by A's life. B conveys to C a life estate pur autre vie, now measured by the life of either A or C, whoever is the sooner to die. Again, although the words of limitation are absent, thus indicating a fee simple, C does not have anything more to give than her life estate pur autre vie. D's life estate pur autre vie is measured by the life of either A or C, whoever is the sooner to die.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 71,
+    scenario: 'O conveys "to A for life." Then A conveys "to B and his heirs." Then B conveys "to C for life." Then C conveys "to D."',
+    question: "If B dies, what is D's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "Because B's life is not one of the measuring lives, B's death has no effect.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 72,
+    scenario: 'O conveys "to A until the old oak tree on the property falls." A then conveys "to B for five years." B then conveys "to C for life."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: 'The condition starts with "until," which is durational language, and the condition, if it happens, cuts short the estate in favor of the grantor. A\'s conveyance of a nonfreehold term of years does not take away her freehold fee simple determinable estate.',
+    answerLabel: "I. Fee simple determinable"
+  },
+  {
+    id: 73,
+    scenario: 'O conveys "to A until the old oak tree on the property falls." A then conveys "to B for five years." B then conveys "to C for life."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "A conveyed to B a term of years determinable, the condition subsequent being the old oak tree falling. B could convey no more than this estate. Because he conveyed an estate limited by C's life, the term of years is now determinable with two conditions subsequent, the occurrence of either one of which will terminate B's estate. The two conditions subsequent on B's estate are C's dying and the old oak tree falling.",
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 74,
+    scenario: 'O conveys "to A provided, however, that A never takes drugs." Then A conveys "to B for life."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "F",
+    explanation: 'The words of the condition, "provided, however," are conditional language. O conveys to A a fee simple subject to condition subsequent, and A conveys to B a life estate subject to the same condition.',
+    answerLabel: "F. Life estate subject to condition subsequent"
+  },
+  {
+    id: 75,
+    scenario: 'O conveys "to A provided, however, that A never takes drugs." Then A conveys "to B for life."',
+    question: "If A then dies without ever having taken drugs, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "C",
+    explanation: "When A dies, the condition will never happen, and it disappears.",
+    answerLabel: "C. Life estate"
+  },
+  // ── SECTION 11 continued ──
+  {
+    id: 76,
+    scenario: 'O conveys "to A on condition that A never commits a felony or until A goes to prison, whichever is sooner."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "A has a fee simple that has two conditions, one conditional and the other durational. One could call this a fee simple subject to condition subsequent and determinable.",
+    answerLabel: "M. None of the above is correct (fee simple subject to condition subsequent and determinable)"
+  },
+  {
+    id: 77,
+    scenario: 'O conveys "to A on condition that A never commits a felony or until A goes to prison, whichever is sooner."',
+    question: "If A commits a felony but does not go to prison, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "This is still a fee simple subject to condition subsequent and determinable. Although the condition subsequent is broken, the estate is not yet over because the grantor, O, has not yet entered the property.",
+    answerLabel: "M. None of the above is correct (still fee simple subject to condition subsequent and determinable)"
+  },
+  {
+    id: 78,
+    scenario: 'O conveys "to A on condition that A never commits a felony or until A goes to prison, whichever is sooner."',
+    question: "If A goes to prison but does not commit a felony, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "Once the durational condition is broken, the estate is cut short, and A is left with nothing.",
+    answerLabel: "L. None"
+  },
+  // ── SECTION 18 ──
+  {
+    id: 79,
+    scenario: 'O conveys "to A so long as the property is used as a residence by X, then to B." Then, one year later, A conveys "to C."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "O conveys to A a life estate pur autre vie subject to executory limitation because the estate has a condition subsequent that will be violated and will cut short the estate either at X's death (thus making the estate a life estate pur autre vie) or sooner (thus making the estate subject to executory limitation). A conveys this same estate to C. Note that if X dies while still using the property as a residence, the estate is considered terminated by the ending of the life estate rather than the cutting short of the condition.",
+    answerLabel: "M. None of the above is correct (life estate pur autre vie subject to executory limitation)"
+  },
+  {
+    id: 80,
+    scenario: 'O conveys "to A so long as the property is used as a residence by X, then to B." Then, one year later, A conveys "to C."',
+    question: "If A dies and the property is still being used as a residence by X, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "The condition is not affected by A's death.",
+    answerLabel: "M. None of the above is correct (life estate pur autre vie subject to executory limitation)"
+  },
+  {
+    id: 81,
+    scenario: 'O conveys "to A so long as the property is used as a residence by X, then to B." Then, one year later, A conveys "to C."',
+    question: "If X dies and the property is still being used as a residence, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "The condition has occurred.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 82,
+    scenario: 'O conveys Blackacre "to A for life to hold while A never leaves the country."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: "The condition is durational and is followed by an estate in the grantor.",
+    answerLabel: "E. Life estate determinable"
+  },
+  {
+    id: 83,
+    scenario: 'O conveys "to A for ten years, but if the property is not maintained, then A shall lose it." Then A conveys "to B for the life of X."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: 'O conveyed to A a term of years determinable. The conditional "but if" condition does not make this a term of years subject to condition subsequent because there is no such estate. Then A conveyed this estate to B with the restriction that it last only for the life of X. There can be no life estate in a term of years. Therefore, two conditions limit B\'s term of years determinable: the maintenance of the property and X not dying.',
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 84,
+    scenario: 'O conveys "to A for ten years, but if the property is not maintained, then A shall lose it." Then A conveys "to B for the life of X."',
+    question: "What is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "O's conveyance of a term of years does not change his ownership of a fee simple absolute.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  // ── SECTION 19 ──
+  {
+    id: 85,
+    scenario: 'O conveys "to A so long as A never divorces." Then A conveys "to B as long as B never divorces." Then B conveys "to C until C divorces." Then A, B, and C die together in a car crash. None of them left a will.',
+    question: "What is the estate of C's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "O conveys a fee simple determinable to A. A then conveys this fee simple determinable to B and adds a durational condition. B then conveys this fee simple determinable to C and adds a durational condition. C then has a fee simple determinable with three conditions subsequent. After the deaths of A, B, and C, none of the conditions can happen, so they disappear. C's heirs inherit a fee simple absolute.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 86,
+    scenario: 'O conveys "to A for life on condition that A never smokes; otherwise to B for life on condition that B never smokes; otherwise to C."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: "The condition subsequent, if it occurs, will cut short the estate in favor of a grantee, B.",
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  {
+    id: 87,
+    scenario: 'O conveys "to A for life on condition that A never smokes; otherwise to B for life on condition that B never smokes; otherwise to C."',
+    question: "If A smokes, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: "The condition subsequent in A's estate has occurred, and the estate is cut short in favor of B. The condition subsequent in B's estate, if it occurs, will cut short the estate in favor of a grantee, C.",
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  {
+    id: 88,
+    scenario: 'O conveys "to A for life on condition that A never smokes; otherwise to B for life on condition that B never smokes; otherwise to C."',
+    question: "If both A and B smoke, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "Both conditions subsequent have occurred, thus cutting short the estates in A and B. C's estate has no condition subsequent on it.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 89,
+    scenario: 'O conveys "to A provided, however, that A never smokes; otherwise to B during the time cigarettes continue to be manufactured in the United States."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "The condition subsequent, if it occurs, will cut short the estate in favor of a grantee, B.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  {
+    id: 90,
+    scenario: 'O conveys "to A provided, however, that A never smokes; otherwise to B during the time cigarettes continue to be manufactured in the United States."',
+    question: "If A dies without smoking, what is A's heirs' estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "The condition subsequent in A's estate can no longer be broken, so it disappears, leaving an absolute estate to be inherited by A's heirs.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 91,
+    scenario: 'O conveys "to A provided, however, that A never smokes; otherwise to B during the time cigarettes continue to be manufactured in the United States."',
+    question: "If A smokes, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: "When the condition subsequent in A's estate is broken, B takes his estate, which is determinable because it has a condition subsequent with durational language and, if broken, will cut short B's estate in favor of the grantor, O.",
+    answerLabel: "I. Fee simple determinable"
+  },
+  // ── SECTION 12 ──
+  {
+    id: 92,
+    scenario: 'O conveys "to A while A continues to live in Arizona." Then A conveys "to B for ten years."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: "The condition subsequent is durational and cuts off A's estate in favor of the grantor, O, if it is broken. This makes the estate determinable. It must be broken no later than A's death, when it will be impossible for A to continue living in Arizona. This makes the estate a life estate. This estate is not affected by the conveyance of the nonfreehold term of years to B.",
+    answerLabel: "E. Life estate determinable"
+  },
+  {
+    id: 93,
+    scenario: 'O conveys "to A while A continues to live in Arizona." Then A conveys "to B for ten years."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "This estate exists concurrently with A's estate. Its condition subsequent is the failure of A to live in Arizona.",
+    answerLabel: "B. Term of years determinable"
+  },
+  {
+    id: 94,
+    scenario: 'O conveys "to A while A continues to live in Arizona." Then A conveys "to B for ten years."',
+    question: "If A stops living in Arizona, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "Because A cannot convey more than A has, A's conveyance gave him a term of years determinable, and the condition subsequent has occurred.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 95,
+    scenario: 'O conveys "to A while A continues to live in Arizona." Then A conveys "to B for ten years."',
+    question: "If A stops living in Arizona, what is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "The termination of A's estate is in favor of O, who retakes his fee simple absolute.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  {
+    id: 96,
+    scenario: 'O conveys "to A for the life of the survivor of A and B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "The measuring life is the person who is the last to die as between A and B.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 97,
+    scenario: 'O conveys "to A for the joint lives of A and B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "The measuring life is the person who is the first to die as between A and B.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 98,
+    scenario: 'O conveys "to A for life." Then A conveys "to B for the life of C." Then B conveys "to D." Then D conveys "to E for the life of F."',
+    question: "What is E's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "The measuring life is the first person to die as between A, C, and F.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  {
+    id: 99,
+    scenario: 'O conveys "to A for life." Then A conveys "to B for the life of C." Then B conveys "to D." Then D conveys "to E for the life of F."',
+    question: "If C dies, what is E's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "None.",
+    answerLabel: "L. None"
+  },
+  {
+    id: 100,
+    scenario: 'O conveys "to A and B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "It is shared with B in a tenancy in common.",
+    answerLabel: "H. Fee simple absolute"
+  },
+
+  // ══════════════════════════════════════════
+  // QUESTIONS 101–200 — INTERESTS + ESTATES
+  // Answer set for INTEREST questions: A=present interest, B=executory interest,
+  // C=reversion, D=contingent remainder, E=right of reentry, F=vested remainder,
+  // G=possibility of reverter, H=vested remainder subject to open, I=none, J=none of the above
+  // Answer set for ESTATE questions: same A–M as before
+  // ══════════════════════════════════════════
+
+  // Q101 — interest question
+  {
+    id: 101,
+    scenario: 'O conveys Blackacre "to Arthur for life." Arthur then conveys his interest "to Barbara."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "O conveyed a life estate to Arthur and left a reversion in herself. The reversion is not affected by the transfer of Arthur's life estate to Barbara as a life estate pur autre vie.",
+    answerLabel: "C. Reversion"
+  },
+  // Q102
+  {
+    id: 102,
+    scenario: 'O conveys "to A and her heirs, but if the old oak tree falls, O may enter and take the property as of his former estate."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: 'The words of limitation for the fee simple estate are "and her heirs." The condition subsequent uses words of condition ("but if") and is confirmed by the "may enter and take" language. If words of duration had been used without the entry language, A would have had a fee simple determinable.',
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  // Q103
+  {
+    id: 103,
+    scenario: 'O conveys "to A and her heirs, but if the old oak tree falls, O may enter and take the property as of his former estate."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "E",
+    explanation: "Right of reentry. This interest always follows an estate subject to condition subsequent. O's estate is a fee simple absolute.",
+    answerLabel: "E. Right of reentry"
+  },
+  // Q104
+  {
+    id: 104,
+    scenario: 'O conveys "to A for life, but if the old oak tree falls, O may enter and take the property as of his former estate."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "J",
+    explanation: "O's reversion after A's life estate subject to condition subsequent is coupled with a right of reentry upon the happening of the condition subsequent. Since the latter requires the exercise of an option to enter by O and the former does not, the two cannot be considered together as a reversion. O's interest is a reversion coupled with a right of reentry.",
+    answerLabel: "J. None of the above is correct (reversion coupled with right of reentry)"
+  },
+  // Q105
+  {
+    id: 105,
+    scenario: 'O conveys "to A for life, but if the old oak tree falls, O may enter and take the property as of his former estate."',
+    question: "If the old oak tree falls after O's conveyance but before A's death, what is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "J",
+    explanation: "O's reversion after A's life estate is still coupled with a right of reentry even though the condition subsequent has occurred. O has not yet exercised his right of reentry.",
+    answerLabel: "J. None of the above is correct (reversion coupled with right of reentry)"
+  },
+  // Q106
+  {
+    id: 106,
+    scenario: 'O conveys "to A for life, but if the old oak tree falls, O may enter and take the property as of his former estate."',
+    question: "If the old oak tree does not fall after the conveyance by the time A dies, what is O's interest upon A's death?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest. Although the condition subsequent did not occur to cut short A's life estate, the life estate terminated at A's death.",
+    answerLabel: "A. Present interest"
+  },
+  // Q107
+  {
+    id: 107,
+    scenario: 'O conveys "to A for life, then to B and her heirs, but if at any time A divorces, then, on the divorce, to C."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: "The condition subsequent (A's divorce) cuts short both A's life estate subject to executory limitation and B's fee simple subject to executory limitation.",
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  // Q108
+  {
+    id: 108,
+    scenario: 'O conveys "to A for life, then to B and her heirs, but if at any time A divorces, then, on the divorce, to C."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "C's interest is an executory interest. Fee simple absolute.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  // Q109
+  {
+    id: 109,
+    scenario: 'O conveys "to A for life, then to B, with both estates to continue only as long as C does not get married."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: 'The condition subsequent uses words of duration ("as long as"), and there is no grantee designated to take on the happening of the condition subsequent.',
+    answerLabel: "E. Life estate determinable"
+  },
+  // Q110
+  {
+    id: 110,
+    scenario: 'O conveys "to A for life, then to B, with both estates to continue only as long as C does not get married."',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in fee simple determinable. B's interest stands ready to follow the natural termination of the preceding life estate in A without any condition precedent that needs to be satisfied for it to take.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q111
+  {
+    id: 111,
+    scenario: 'O conveys "to A for life, then to B, with both estates to continue only as long as C does not get married."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "G",
+    explanation: "Possibility of reverter in fee simple absolute. When there is no grantee designated to take on the happening of a condition subsequent that is durational rather than conditional, the grantor retains a possibility of reverter. When the condition subsequent occurs, it will cut short A's life estate determinable and B's fee simple determinable, and the possibility of reverter will transform into a present interest in O.",
+    answerLabel: "G. Possibility of reverter"
+  },
+  // Q112
+  {
+    id: 112,
+    scenario: 'O conveys "to Arthur and his heirs, but if Arthur uses the property for agricultural purposes, to Bob for life."',
+    question: "What is Arthur's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "The condition subsequent is followed by an interest in a grantee.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q113
+  {
+    id: 113,
+    scenario: 'O conveys "to Arthur and his heirs, but if Arthur uses the property for agricultural purposes, to Bob for life."',
+    question: "What is Bob's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in a life estate.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q114
+  {
+    id: 114,
+    scenario: 'O conveys "to Arthur and his heirs, but if Arthur uses the property for agricultural purposes, to Bob for life."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "G",
+    explanation: "Possibility of reverter in a fee simple absolute following Bob's executory interest in a life estate.",
+    answerLabel: "G. Possibility of reverter"
+  },
+  // Q115
+  {
+    id: 115,
+    scenario: 'O conveys "to A for life, then to B if B survives A, then to C if B does not survive A."',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple absolute. B and C have alternative contingent remainders because each interest is accompanied by a condition precedent that is the opposite of the other.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q116
+  {
+    id: 116,
+    scenario: 'O conveys "to A for life, then to B if B survives A, then to C if B does not survive A."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute. The reversion supports both contingent remainders.",
+    answerLabel: "C. Reversion"
+  },
+  // Q117
+  {
+    id: 117,
+    scenario: 'O conveys "to A for life, then to B if B survives A, then to C if B does not survive A."',
+    question: "If B dies before A, what is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in fee simple absolute. The condition precedent to B's interest will never happen and therefore B's contingent remainder is destroyed. The condition precedent to C's interest has just happened and therefore C's contingent remainder transforms into a vested remainder to await the termination of A's life estate.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q118
+  {
+    id: 118,
+    scenario: 'O conveys "to A for life, then to B if B survives A, then to C if B does not survive A."',
+    question: "If B dies before A, what is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "O's reversion in fee simple absolute is divested by the happening of the condition precedent.",
+    answerLabel: "L. None"
+  },
+  // Q119
+  {
+    id: 119,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married."',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: 'Contingent remainder in a life estate. The condition "if B gets married" is a condition precedent to B\'s interest; it is not a condition subsequent to A\'s estate nor to B\'s estate because it does not read to cut off either one.',
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q120
+  {
+    id: 120,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "C",
+    explanation: "Life estate.",
+    answerLabel: "C. Life estate"
+  },
+  // Q121
+  {
+    id: 121,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married."',
+    question: "If B gets married, what is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute. Before B got married, O had a reversion following A's life estate. The transformation of B's contingent remainder to a vested remainder upon the happening of the condition precedent pushes O's reversion to follow B's life estate.",
+    answerLabel: "C. Reversion"
+  },
+  // Q122
+  {
+    id: 122,
+    scenario: 'O conveys Blackacre "to A for life, then to B for life, but if Blackacre is not maintained as a farm, then to O."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "F",
+    explanation: "Life estate subject to condition subsequent. The condition subsequent is the failure to maintain Blackacre as a farm.",
+    answerLabel: "F. Life estate subject to condition subsequent"
+  },
+  // Q123
+  {
+    id: 123,
+    scenario: 'O conveys Blackacre "to A for life, then to B for life, but if Blackacre is not maintained as a farm, then to O."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "J",
+    explanation: "O has a right of reentry ready to cut short both life estates subject to condition subsequent, and O also has a reversion ready to follow their natural termination. Since the former requires the exercise of an option to enter by O, it is appropriate to call O's interest a reversion coupled with a right of reentry (rather than just a reversion).",
+    answerLabel: "J. None of the above is correct (reversion coupled with right of reentry)"
+  },
+  // Q124
+  {
+    id: 124,
+    scenario: 'O conveys "to A and her heirs, but if B gets married, then, on his marriage, to B for life, then to C and his heirs."',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in a life estate. The condition subsequent of B's getting married is precedent to B's interest and subsequent to A's fee simple estate. It cuts off A's estate if it occurs. Therefore, both B and C have executory interests. If the condition happens, B's executory interest transforms into a present interest in a life estate and C's executory interest transforms into a vested remainder in fee simple absolute.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q125
+  {
+    id: 125,
+    scenario: 'O conveys "to A and her heirs, but if B gets married, then, on his marriage, to B for life, then to C and his heirs."',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute. C's executory interest and B's executory interest together shift from A's fee simple subject to executory limitation on the happening of the condition subsequent (B's marriage).",
+    answerLabel: "B. Executory interest"
+  },
+  // Q126
+  {
+    id: 126,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son by the time of A\'s death, then to C." B has never been married or had children.',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder. The condition precedent is B's marriage. O's reversion following A's present interest in a life estate supports the contingent remainder.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q127
+  {
+    id: 127,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son by the time of A\'s death, then to C." B has never been married or had children.',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: 'Fee simple subject to executory limitation. The condition subsequent in this estate is the cutting-off condition starting with "but if."',
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q128
+  {
+    id: 128,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son by the time of A\'s death, then to C." B has never been married or had children.',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute. The condition subsequent (the \"but if\" condition) in B's estate precedes C's interest. It has the effect of a condition precedent to C's interest but is not called a condition precedent.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q129
+  {
+    id: 129,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son by the time of A\'s death, then to C." B has never been married or had children.',
+    question: "If B gets married, what is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in fee simple subject to executory limitation. The contingent remainder transforms into a vested remainder upon the happening of the condition, and O's reversion is divested.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q130
+  {
+    id: 130,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son by the time of A\'s death, then to C." B has never been married or had children.',
+    question: "If B has a son after he gets married, what is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "Fee simple absolute. B still has a vested remainder since A's life estate is not over, but his estate is no longer subject to executory limitation. The condition subsequent cannot happen, and therefore the condition subsequent as well as C's interest disappear.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  // Q131
+  {
+    id: 131,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son by the time of A\'s death, then to C." B has never been married or had children.',
+    question: "If A dies after B gets married but before B has a son, what is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest in fee simple absolute. Upon A's death, C's executory interest cuts short B's fee simple subject to executory limitation by the happening of the condition subsequent, and C takes a vested remainder in fee simple absolute, which instantaneously transforms into a present interest because of the termination of A's life estate.",
+    answerLabel: "A. Present interest"
+  },
+  // Q132
+  {
+    id: 132,
+    scenario: 'O conveys "to A for life, then to B if B gets married, but if B does not have a son, then to C." Then B gets married. Then A dies.',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "Fee simple subject to executory limitation. When B gets married, his contingent remainder in fee simple subject to executory limitation transforms into a vested remainder. When A dies, B's vested remainder transforms into a present interest. The condition subsequent (B not having a son) can still occur. So B's fee simple is still subject to executory limitation, and C has an executory interest in fee simple absolute.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q133
+  {
+    id: 133,
+    scenario: 'O conveys "to A for life, then, if B gets married, to B and his heirs as long as B never divorces." B has never married.',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple determinable. The condition 'if B gets married' is precedent to B's remainder. The condition 'as long as B never divorces' is subsequent to B's estate.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q134
+  {
+    id: 134,
+    scenario: 'O conveys "to A for life, then, if B gets married, to B and his heirs as long as B never divorces." B has never married.',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "J",
+    explanation: "None of the above is correct. O has a reversion and a possibility of reverter. They cannot be coupled together as a reversion because each follows a different estate. The reversion follows A's life estate and the possibility of reverter follows B's fee simple determinable.",
+    answerLabel: "J. None of the above is correct (reversion and possibility of reverter)"
+  },
+  // Q135
+  {
+    id: 135,
+    scenario: 'O conveys "to A for life, then, if B gets married, to B and his heirs as long as B never divorces." B has never married.',
+    question: "If B gets married, what is his estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: "Fee simple determinable. The condition precedent has been satisfied, so B's contingent remainder transforms into a vested remainder. The condition subsequent has not been broken, so B's estate remains the same.",
+    answerLabel: "I. Fee simple determinable"
+  },
+  // Q136
+  {
+    id: 136,
+    scenario: 'O conveys "to A for life or until he has a son."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: "Life estate determinable. The condition subsequent is A's having a son.",
+    answerLabel: "E. Life estate determinable"
+  },
+  // Q137
+  {
+    id: 137,
+    scenario: 'O conveys "to A for life or until he has a son."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute. O has a possibility of reverter that cuts short A's life estate determinable upon the happening of the condition subsequent, and O also has a reversion that follows A's life estate determinable upon the natural termination of that estate. The two are coupled into one.",
+    answerLabel: "C. Reversion"
+  },
+  // Q138
+  {
+    id: 138,
+    scenario: 'O conveys "to A and her heirs, but if A does not enter law school, then the property shall revert to O."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: "Fee simple subject to condition subsequent. The condition subsequent is introduced by words of condition indicating an intent to create a right of reentry (power of termination) in the grantor, O.",
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  // Q139 — Section 34
+  {
+    id: 139,
+    scenario: 'O conveys "to A if A gets married." A is not married at the time of the conveyance.',
+    question: "What is A's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute. The condition must be satisfied before A may take his interest. The undesignated present interest is O's original present interest in fee simple, which the condition, as a condition subsequent, limits in order to give a springing executory interest to A.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q140
+  {
+    id: 140,
+    scenario: 'O conveys "to A if A gets married." A is not married at the time of the conveyance.',
+    question: "What is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "Fee simple subject to executory limitation.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q141
+  {
+    id: 141,
+    scenario: 'O conveys "to A if A does not get married." A is not married at the time of the conveyance.',
+    question: "What is A's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest in fee simple subject to condition subsequent. The nature of the condition in this conveyance is uncertain. Is it precedent to A's interest or subsequent to A's estate? If the condition were a condition precedent, then A would not be able to take this interest until the condition were satisfied, which is at her death. This interpretation of the condition does not make sense because O seems to have intended the estate for A to enjoy, albeit subject to a condition, so the condition must be a condition subsequent, cutting off the estate if it is broken. The fee simple estate is 'subject to condition subsequent' because the condition uses conditional language ('if').",
+    answerLabel: "A. Present interest"
+  },
+  // Q142
+  {
+    id: 142,
+    scenario: 'O conveys "to A if A does not get married." A is not married at the time of the conveyance.',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "E",
+    explanation: "Right of reentry, which always follows an estate subject to condition subsequent.",
+    answerLabel: "E. Right of reentry"
+  },
+  // Q143
+  {
+    id: 143,
+    scenario: 'O conveys "to A and his heirs until A gets married, then to B for life, then to O, but if B gets married, then B\'s estate to be cut short in favor of C."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "Fee simple subject to executory limitation. A's fee simple is limited by a condition subsequent in favor of a grantee, B, who has an executory interest.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q144
+  {
+    id: 144,
+    scenario: 'O conveys "to A and his heirs until A gets married, then to B for life, then to O, but if B gets married, then B\'s estate to be cut short in favor of C."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: "Life estate subject to executory limitation. B's life estate is limited by a condition subsequent in favor of a grantee, C, who has an executory interest in fee simple absolute.",
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  // Q145
+  {
+    id: 145,
+    scenario: 'O conveys "to A and his heirs until A gets married, then to B for life, then to O, but if B gets married, then B\'s estate to be cut short in favor of C."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "G",
+    explanation: "Possibility of reverter. O's interest follows B's executory interest.",
+    answerLabel: "G. Possibility of reverter"
+  },
+  // Q146
+  {
+    id: 146,
+    scenario: 'O conveys "to A and his heirs until A gets married, then to B for life, then to O, but if B gets married, then B\'s estate to be cut short in favor of C."',
+    question: "What is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "Fee simple subject to executory limitation. The condition subsequent involving B's marriage, if it occurs, will cut off B's life estate and every estate that follows it.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q147
+  {
+    id: 147,
+    scenario: 'O conveys "to A for life, then to B for life, then to C and his heirs if C gets married, but if C does not get married, then to D as long as the old oak tree remains standing."',
+    question: "What is D's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple determinable. A has a present interest in a life estate. B has a vested remainder in a life estate. C has a contingent remainder in fee simple absolute. D has a contingent remainder in fee simple determinable. O retains a reversion in fee simple absolute following B's life estate and also retains a possibility of reverter in fee simple absolute following D's fee simple determinable. C and D have alternative contingent remainders. Even though the 'but if' condition sounds like it is cutting off the preceding estate in favor of D, this condition is the reverse of the first 'if' condition and is treated like the first condition as a condition precedent to its respective interest.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q148
+  {
+    id: 148,
+    scenario: 'O conveys "to A for life, then to B for life, then to C\'s children." C is alive and has one child, X, at the time of the conveyance.',
+    question: "What is X's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "H",
+    explanation: "Vested remainder subject to open. X's interest is vested because X is born and ascertained and her interest is not subject to any condition precedent.",
+    answerLabel: "H. Vested remainder subject to open"
+  },
+  // Q149
+  {
+    id: 149,
+    scenario: 'O conveys "to A for life, then to B for life, then to C\'s children." C is alive and has one child, X, at the time of the conveyance.',
+    question: "If C then bears another child, Y, what is Y's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "H",
+    explanation: "Vested remainder subject to open. Y's interest transforms from an executory interest into the vested remainder subject to open held by X. Y's interest is now vested because Y is born and ascertained and her interest is not subject to any condition precedent.",
+    answerLabel: "H. Vested remainder subject to open"
+  },
+  // Q150
+  {
+    id: 150,
+    scenario: 'O conveys "to A for life, then to B for life, then to C\'s children." C is alive and has one child, X, at the time of the conveyance.',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "I",
+    explanation: "None.",
+    answerLabel: "I. None"
+  },
+  // Q151
+  {
+    id: 151,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then to B for life, then to C for life, then to D\'s heirs."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "K",
+    explanation: "Fee simple subject to executory limitation. The condition subsequent (A's divorcing) is followed by an interest in a grantee.",
+    answerLabel: "K. Fee simple subject to executory limitation"
+  },
+  // Q152
+  {
+    id: 152,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then to B for life, then to C for life, then to D\'s heirs."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "C",
+    explanation: "Life estate. C has an executory interest. It follows B's executory interest in a life estate.",
+    answerLabel: "C. Life estate"
+  },
+  // Q153
+  {
+    id: 153,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then to B for life, then to C for life, then to D\'s heirs."',
+    question: "What is the interest of D's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute. This executory interest is not only dependent on the condition subsequent of A's divorce, but it is also subject to the condition precedent of the heirs being ascertained. They will be ascertained upon D's death.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q154
+  {
+    id: 154,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then to B for life, then to C for life, then to D\'s heirs."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "G",
+    explanation: "Possibility of reverter. The executory interest in D's heirs follows C's life estate, but if A divorces and B and C die and D is still alive, D's heirs will not be ascertained, and yet there is no other designated taker of the property. This gap in the conveyance is filled by O, who retains a possibility of reverter following C's executory interest.",
+    answerLabel: "G. Possibility of reverter"
+  },
+  // Q155
+  {
+    id: 155,
+    scenario: 'O conveys "to A and her heirs, but if A divorces, then to B for life, then to C for life, then to D\'s heirs."',
+    question: "If A divorces, what is the interest of D's heirs?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple absolute. Upon the divorce, B's interest transforms into a present interest in a life estate, C's interest transforms into a vested remainder in a life estate, the interest of D's heirs transforms into a contingent remainder (following C's life estate) in fee simple absolute, and O's interest transforms into a reversion in fee simple absolute following C's life estate and supporting the contingent remainder in fee simple absolute in D's heirs.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q156
+  {
+    id: 156,
+    scenario: "O, owning a vested remainder in a life estate, conveys \"to A and her heirs, but if A divorces, then to B.\"",
+    question: "What is A's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in a life estate pur autre vie subject to executory limitation. A receives part of O's vested remainder in a life estate; it has an added condition subsequent which is A's divorce. Thus, A's estate will end either on the death of O or on A's divorce, whichever occurs first.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q157
+  {
+    id: 157,
+    scenario: "O, owning a vested remainder in a life estate, conveys \"to A and her heirs, but if A divorces, then to B.\"",
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in a life estate pur autre vie. O cannot convey more than he had; hence the life estate for the life of O.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q158
+  {
+    id: 158,
+    scenario: 'O conveys "to A for life, then to B or her children." B has no children.',
+    question: "What is the interest of B's children?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple absolute. The word 'or' is construed as disjunctive, giving alternative contingent remainders to B and to her children. The condition precedent, which is implied for B's interest, is B's survivorship of A's death. The condition precedent, which is implied for the children's interest, is B's failure to survive A's death.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q159
+  {
+    id: 159,
+    scenario: 'O conveys "to A for life, then to B or her children." B has no children.',
+    question: "If B has a child X, what is X's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple absolute. Even though X has been born and ascertained, X's interest is still subject to the condition precedent of B's failure to survive A's death. Therefore, X still shares the contingent remainder with B's children.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q160
+  {
+    id: 160,
+    scenario: 'O conveys "to A for life, then to B or her children." B has no children.',
+    question: "If B dies after X is born and while A is still alive, what is X's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in fee simple absolute. The condition precedent to the children's interest has been satisfied, and X's contingent remainder transforms into a vested remainder. It is not a vested remainder subject to open because upon B's death no other children can be born because B is dead.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q161 — Section 35
+  {
+    id: 161,
+    scenario: 'O conveys "to A for life, then to B or to C\'s children." C has one child, Z.',
+    question: "What is Z's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple absolute. Even though Z has been born and ascertained, Z's interest is still subject to the condition precedent of B's failure to survive A's death. Z shares the contingent remainder with B's contingent remainder. It is an alternative contingent remainder to B's contingent remainder.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q162
+  {
+    id: 162,
+    scenario: 'O conveys "to A for life, then to B or to C\'s children." C has one child, Z.',
+    question: "If B dies while A is still alive, what is Z's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "H",
+    explanation: "Vested remainder subject to open. The condition precedent to the children's interest has been satisfied, and X's contingent remainder transforms into a vested remainder. It is subject to open because C may have more children, who, upon birth while A is still alive, will share X's vested remainder.",
+    answerLabel: "H. Vested remainder subject to open"
+  },
+  // Q163
+  {
+    id: 163,
+    scenario: 'O conveys "to A for life, then to B for life, then to C, but, in the case of all these ownerships, only if and when all three have graduated from law school." None of the three has graduated from law school.',
+    question: "What is A's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in a life estate. The condition subsequent that precedes A's interest is all three graduating from law school. In the meantime, O has a present interest in fee simple subject to executory limitation. B and C also have executory interests.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q164
+  {
+    id: 164,
+    scenario: 'O conveys "to A for life, then to B for life, then to C, but, in the case of all these ownerships, only if and when all three have graduated from law school." None of the three has graduated from law school.',
+    question: "If all three graduate from law school, what is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in fee simple absolute. Once the condition subsequent has occurred, O's fee simple subject to executory limitation is divested and the grantees' executory interests transform into three vested interests. A has a present interest in life estate, and B has a vested remainder in a life estate.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q165
+  {
+    id: 165,
+    scenario: 'O conveys "to A for life, then to B for the life of C." Then A dies. Then B dies and leaves no heirs.',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion. When A dies, B's vested remainder in a life estate pur autre vie transforms into a present interest. When B dies and leaves no heirs, his interest escheats to the state. The state now holds a present interest in a life estate pur autre vie, followed by O's reversion in fee simple absolute.",
+    answerLabel: "C. Reversion"
+  },
+  // Q166
+  {
+    id: 166,
+    scenario: 'O conveys "to A for life as long as the property is preserved as a wildlife area, then to B as long as the property is preserved as a wildlife area."',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in fee simple determinable. A has a present interest in a life estate subject to executory limitation. B has an executory interest coupled with a vested remainder, which together are called a vested remainder.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q167
+  {
+    id: 167,
+    scenario: 'O conveys "to A for life as long as the property is preserved as a wildlife area, then to B as long as the property is preserved as a wildlife area."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "G",
+    explanation: "Possibility of reverter in fee simple absolute, following the second condition subsequent, which stands ready to cut short B's fee simple determinable.",
+    answerLabel: "G. Possibility of reverter"
+  },
+  // Q168
+  {
+    id: 168,
+    scenario: 'O conveys "to A for life, then to B, but if ever another hurricane of the magnitude of Andrew hits Miami, then to O." O then conveys any interest he has in the property "to C." Then a hurricane of the magnitude of Andrew hits Miami.',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "E",
+    explanation: "Right of reentry in fee simple absolute. O's conveyance leaves in himself a right of reentry following the condition subsequent, because the condition uses the conditional language 'but if,' which makes A's and B's estates 'subject to condition subsequent.' When O conveys to C, he conveys what he has. Note that a right of reentry cannot be created in a grantee, but it can be conveyed to a grantee after it is created in the grantor. The right of reentry still exists because C has not yet exercised it.",
+    answerLabel: "E. Right of reentry"
+  },
+  // Q169
+  {
+    id: 169,
+    scenario: 'O conveys "to A for life, then to B for life if B learns how to play the piano, then to C for life if C learns how to play the trombone."',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in a life estate. B has a contingent remainder in a life estate, followed by C's contingent remainder. These two contingent remainders are not alternative.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q170
+  {
+    id: 170,
+    scenario: 'O conveys "to A for life, then to B for life if B learns how to play the piano, then to C for life if C learns how to play the trombone."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion. O has a reversion following A's life estate and supporting the two contingent remainders. This reversion is prepared to take if both of the contingent remainders fail to vest.",
+    answerLabel: "C. Reversion"
+  },
+  // Q171
+  {
+    id: 171,
+    scenario: 'O conveys "to A for life, then to B, but if B gets married, then, in place of B, to C for life, then to D as long as D does not get married." Then B and D marry each other. Then C conveys any interest she has in the property "to F." Then O conveys any interest he has in the property "to G."',
+    question: "What is F's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "D",
+    explanation: "Life estate pur autre vie. At the time of the conveyance, A has a present interest in a life estate, B has a vested remainder in fee simple subject to executory limitation, C has an executory interest in a life estate, D has an executory interest in fee simple determinable, and O has a possibility of reverter in fee simple absolute. The marriage transforms these interests so that they become a present interest in a life estate in A, a vested remainder in a life estate in C, and a reversion in fee simple absolute in O. C's conveyance gives F a vested remainder in a life estate for the life of C.",
+    answerLabel: "D. Life estate pur autre vie"
+  },
+  // Q172
+  {
+    id: 172,
+    scenario: 'O conveys "to A for life, then to B, but if B gets married, then, in place of B, to C for life, then to D as long as D does not get married." Then B and D marry each other. Then C conveys any interest she has in the property "to F." Then O conveys any interest he has in the property "to G."',
+    question: "What is G's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute.",
+    answerLabel: "C. Reversion"
+  },
+  // Q173
+  {
+    id: 173,
+    scenario: 'O conveys "to A and his heirs, but if B gets married, then to B, and if B does not get married, then to C."',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute. B and C have what look like alternative contingent remainders, but they do not. Remainders follow life estates, and A has a fee simple subject to executory limitation. The two conditions are subsequent to A's estate. The condition of B's marriage, if it happens, will cut short A's estate in favor of B's executory interest, and the condition of B's failure to marry, if it happens, will cut short A's estate in favor of C's executory interest.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q174
+  {
+    id: 174,
+    scenario: 'O conveys "to A and his heirs, but if B gets married, then to B, and if B does not get married, then to C."',
+    question: "If B dies without getting married, what is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest in fee simple absolute. The condition subsequent preceding C's interest has occurred, and A's estate is cut short in favor of C's interest. B's interest disappears, not because B is dead but rather because the condition subsequent preceding B's interest will never happen.",
+    answerLabel: "A. Present interest"
+  },
+  // Q175 — Section 36
+  {
+    id: 175,
+    scenario: 'O conveys "to A and his heirs during the time the old oak tree on the property remains standing."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: "Fee simple determinable. The condition subsequent to A's estate is durational, and it is followed by an interest in the grantor.",
+    answerLabel: "I. Fee simple determinable"
+  },
+  // Q176
+  {
+    id: 176,
+    scenario: 'O conveys "to A and his heirs during the time the old oak tree on the property remains standing."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "G",
+    explanation: "Possibility of reverter, which always follows an estate determinable.",
+    answerLabel: "G. Possibility of reverter"
+  },
+  // Q177
+  {
+    id: 177,
+    scenario: 'O conveys "to A and his heirs during the time the old oak tree on the property remains standing."',
+    question: "If O conveys his interest to B, what is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "I",
+    explanation: "Fee simple determinable. The condition subsequent to A's estate is durational, and at its creation, it was followed by an interest in the grantor. The fact that the grantor conveys his interest to B does not change the interest. B now has a possibility of reverter.",
+    answerLabel: "I. Fee simple determinable"
+  },
+  // Q178
+  {
+    id: 178,
+    scenario: 'O conveys "to A, but if A uses the property for nonagricultural purposes, then to O, but if O uses the property for nonagricultural purposes, then to B as long as B uses the property for agricultural purposes."',
+    question: "What is A's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest.",
+    answerLabel: "A. Present interest"
+  },
+  // Q179
+  {
+    id: 179,
+    scenario: 'O conveys "to A, but if A uses the property for nonagricultural purposes, then to O, but if O uses the property for nonagricultural purposes, then to B as long as B uses the property for agricultural purposes."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "J",
+    explanation: "Fee simple subject to condition subsequent. The condition subsequent to A's estate uses the words 'but if' and therefore is conditional, and it is followed by an interest in the grantor.",
+    answerLabel: "J. Fee simple subject to condition subsequent"
+  },
+  // Q180
+  {
+    id: 180,
+    scenario: 'O conveys "to A, but if A uses the property for nonagricultural purposes, then to O, but if O uses the property for nonagricultural purposes, then to B as long as B uses the property for agricultural purposes."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "J",
+    explanation: "None of the above is correct. Following A's fee simple subject to condition subsequent, O has a right of reentry. Following B's life estate determinable, O has a possibility of reverter ready to take upon the happening of the condition or the ending of the life estate.",
+    answerLabel: "J. None of the above is correct (right of reentry + possibility of reverter)"
+  },
+  // Q181
+  {
+    id: 181,
+    scenario: 'O conveys "to A, but if A uses the property for nonagricultural purposes, then to O, but if O uses the property for nonagricultural purposes, then to B as long as B uses the property for agricultural purposes."',
+    question: "What is O's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "None of the above is correct. O's estate for the right of reentry is a fee simple subject to executory limitation. O's estate for the possibility of reverter is a fee simple absolute.",
+    answerLabel: "M. None of the above is correct"
+  },
+  // Q182
+  {
+    id: 182,
+    scenario: 'O conveys "to A, but if A uses the property for nonagricultural purposes, then to O, but if O uses the property for nonagricultural purposes, then to B as long as B uses the property for agricultural purposes."',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest following O's fee simple subject to executory limitation.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q183
+  {
+    id: 183,
+    scenario: 'O conveys "to A, but if A uses the property for nonagricultural purposes, then to O, but if O uses the property for nonagricultural purposes, then to B as long as B uses the property for agricultural purposes."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "E",
+    explanation: "Life estate determinable. The condition subsequent to B's estate is durational, and it is followed by an interest in the grantor. B has a life estate because he cannot use the property beyond his own life.",
+    answerLabel: "E. Life estate determinable"
+  },
+  // Q184
+  {
+    id: 184,
+    scenario: 'O conveys "to A for life, then to B for life, then to C if C gets married." C is not married at the time of the conveyance. Then A dies. Then O conveys any interest she has in the property to D.',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest in a life estate. After A's death, B's vested remainder transforms into a present interest.",
+    answerLabel: "A. Present interest"
+  },
+  // Q185
+  {
+    id: 185,
+    scenario: 'O conveys "to A for life, then to B for life, then to C if C gets married." C is not married at the time of the conveyance. Then A dies. Then O conveys any interest she has in the property to D.',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in fee simple absolute. The 'if' condition does not make sense as a cutting-off condition, and therefore it is not a condition subsequent but rather a condition precedent.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q186
+  {
+    id: 186,
+    scenario: 'O conveys "to A for life, then to B for life, then to C if C gets married." C is not married at the time of the conveyance. Then A dies. Then O conveys any interest she has in the property to D.',
+    question: "What is D's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion. At the time of the conveyance O retains a reversion, which supports the contingent remainder. This reversion is then conveyed to D.",
+    answerLabel: "C. Reversion"
+  },
+  // Q187
+  {
+    id: 187,
+    scenario: 'O conveys "to A for life, then to B for life, then to C if C gets married." C is not married at the time of the conveyance. Then A dies. Then O conveys any interest she has in the property to D.',
+    question: "What is D's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "H",
+    explanation: "Fee simple absolute. The 'if' condition is not a condition subsequent but rather a condition precedent. If the condition (C getting married) occurs, it will not cut short D's estate, and therefore D has a fee simple absolute. Nevertheless, D's reversion will be divested, and C's contingent remainder will become a vested remainder at that time.",
+    answerLabel: "H. Fee simple absolute"
+  },
+  // Q188
+  {
+    id: 188,
+    scenario: 'O conveys "to A for life, then to B for ten years."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "A",
+    explanation: "Term of years. This ownership is a future interest designated to transform into a present interest when A dies. There is no name for this future interest because the ownership is a nonfreehold estate.",
+    answerLabel: "A. Term of years"
+  },
+  // Q189
+  {
+    id: 189,
+    scenario: 'O conveys "to A for life, then to B for ten years."',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute following A's life estate. A term of years does not affect the future interests of freehold estates. The conveyance would be the same if it said 'to A for life, then to O, whose estate is subject to a term of ten years in B.'",
+    answerLabel: "C. Reversion"
+  },
+  // Q190
+  {
+    id: 190,
+    scenario: 'O conveys "to A for ten years, but if A gets married, then to B."',
+    question: "What is A's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "B",
+    explanation: "Term of years determinable. The 'but if' condition cuts off the term of years. There is no nonfreehold estate called a term of years subject to condition subsequent. Therefore, this nonfreehold estate is called determinable.",
+    answerLabel: "B. Term of years determinable"
+  },
+  // Q191
+  {
+    id: 191,
+    scenario: 'O conveys "to A for ten years, but if A gets married, then to B."',
+    question: "What is B's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute. B's estate has no words of limitation, and therefore it is a fee simple absolute, which is a freehold estate. Because it is not conveyed to B as a present interest, it is a future interest following the happening of a condition. So by her conveyance, O retains a present interest in fee simple subject to executory limitation, and B gets an executory interest following the condition subsequent to O's estate.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q192
+  {
+    id: 192,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married, then to C for life if C gets married." At the time of the conveyance, B and C are not married.',
+    question: "What is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "D",
+    explanation: "Contingent remainder in a life estate following B's contingent remainder in a life estate.",
+    answerLabel: "D. Contingent remainder"
+  },
+  // Q193
+  {
+    id: 193,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married, then to C for life if C gets married." At the time of the conveyance, B and C are not married.',
+    question: "What is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute following A's present interest in a life estate and supporting the contingent remainders in B and C.",
+    answerLabel: "C. Reversion"
+  },
+  // Q194
+  {
+    id: 194,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married, then to C for life if C gets married." At the time of the conveyance, B and C are not married.',
+    question: "If C gets married, what is C's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "F",
+    explanation: "Vested remainder in a life estate following A's present interest in a life estate and supporting B's contingent remainder.",
+    answerLabel: "F. Vested remainder"
+  },
+  // Q195
+  {
+    id: 195,
+    scenario: 'O conveys "to A for life, then to B for life if B gets married, then to C for life if C gets married." At the time of the conveyance, B and C are not married.',
+    question: "If C gets married, what is O's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "C",
+    explanation: "Reversion in fee simple absolute following C's vested remainder in a life estate and supporting B's contingent remainder.",
+    answerLabel: "C. Reversion"
+  },
+  // Q196
+  {
+    id: 196,
+    scenario: 'O conveys "to A for life, then to B for life, then to C for the life of D, but if E gets married at any time after this conveyance, then to F."',
+    question: "What is B's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "G",
+    explanation: "Life estate subject to executory limitation. The condition subsequent on this estate is E getting married.",
+    answerLabel: "G. Life estate subject to executory limitation"
+  },
+  // Q197
+  {
+    id: 197,
+    scenario: 'O conveys "to A for life, then to B for life, then to C for the life of D, but if E gets married at any time after this conveyance, then to F."',
+    question: "What is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "M",
+    explanation: "None of the above is correct. C has a life estate pur autre vie subject to executory limitation. The condition subsequent on this estate is E getting married.",
+    answerLabel: "M. None of the above is correct (life estate pur autre vie subject to executory limitation)"
+  },
+  // Q198
+  {
+    id: 198,
+    scenario: 'O conveys "to A for life, then to B for life, then to C for the life of D, but if E gets married at any time after this conveyance, then to F."',
+    question: "What is F's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "B",
+    explanation: "Executory interest in fee simple absolute following the condition subsequent on the other estates.",
+    answerLabel: "B. Executory interest"
+  },
+  // Q199
+  {
+    id: 199,
+    scenario: 'O conveys "to A for life, then to B for life, then to C for the life of D, but if E gets married at any time after this conveyance, then to F."',
+    question: "If D then dies, what is C's estate?",
+    choices: ["A","B","C","D","E","F","G","H","I","J","K","L","M"],
+    answer: "L",
+    explanation: "None. C's life estate is measured by the life of D.",
+    answerLabel: "L. None"
+  },
+  // Q200
+  {
+    id: 200,
+    scenario: 'O conveys "to A for life, then to B for life, then to C for the life of D, but if E gets married at any time after this conveyance, then to F."',
+    question: "If after D dies E gets married, what is F's interest?",
+    choices: ["A","B","C","D","E","F","G","H","I","J"],
+    choiceSet: "interest",
+    answer: "A",
+    explanation: "Present interest in fee simple absolute. The condition subsequent has occurred and has cut short all the other estates.",
+    answerLabel: "A. Present interest"
+  }
+];
+
+const ESTATE_LABELS = {
+  "A": "A. Term of years",
+  "B": "B. Term of years determinable",
+  "C": "C. Life estate",
+  "D": "D. Life estate pur autre vie",
+  "E": "E. Life estate determinable",
+  "F": "F. Life estate subject to condition subsequent",
+  "G": "G. Life estate subject to executory limitation",
+  "H": "H. Fee simple absolute",
+  "I": "I. Fee simple determinable",
+  "J": "J. Fee simple subject to condition subsequent",
+  "K": "K. Fee simple subject to executory limitation",
+  "L": "L. None",
+  "M": "M. None of the above is correct"
+};
+const INTEREST_LABELS = {
+  "A": "A. Present interest",
+  "B": "B. Executory interest",
+  "C": "C. Reversion",
+  "D": "D. Contingent remainder",
+  "E": "E. Right of reentry",
+  "F": "F. Vested remainder",
+  "G": "G. Possibility of reverter",
+  "H": "H. Vested remainder subject to open",
+  "I": "I. None",
+  "J": "J. None of the above is correct"
+};
+function getLabels(q){ return q.choiceSet==="interest" ? INTEREST_LABELS : ESTATE_LABELS; }
+const CHOICE_LABELS = ESTATE_LABELS;
+
+// ═══════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════
+let questions = [...ALL_QUESTIONS];
+let currentIdx = 0;
+let userAnswers = {}; // id → {selected, submitted}
+let reviewMode = false;
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init() {
+  buildSidebar();
+  renderQuestion(0);
+}
+
+// ═══════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════
+function buildSidebar() {
+  const list = document.getElementById('qList');
+  list.innerHTML = '';
+  questions.forEach((q, idx) => {
+    const ua = userAnswers[q.id];
+    let cls = '';
+    if (ua && ua.submitted) cls = ua.selected === q.answer ? 'correct' : 'incorrect';
+    if (idx === currentIdx) cls += ' active';
+    list.innerHTML += `
+      <div class="q-item ${cls}" id="sItem${idx}" onclick="navigate_to(${idx})">
+        <div class="q-dot" id="sDot${idx}"></div>
+        <div class="q-num">Q${q.id}</div>
+        <div class="q-preview">${q.question.substring(0, 40)}${q.question.length > 40 ? '…' : ''}</div>
+      </div>`;
+  });
+  updateStats();
+}
+
+function updateSidebarItem(idx) {
+  const q = questions[idx];
+  const ua = userAnswers[q.id];
+  const el = document.getElementById(`sItem${idx}`);
+  if (!el) return;
+  el.className = 'q-item';
+  if (ua && ua.submitted) el.classList.add(ua.selected === q.answer ? 'correct' : 'incorrect');
+  if (idx === currentIdx) el.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// RENDER QUESTION
+// ═══════════════════════════════════════════════
+function renderQuestion(idx) {
+  currentIdx = idx;
+  const q = questions[idx];
+  const ua = userAnswers[q.id] || {};
+
+  document.getElementById('qBadge').textContent = q.id;
+  document.getElementById('stemScenario').textContent = q.scenario;
+  document.getElementById('stemQuestion').textContent = q.question;
+  // Show answer type badge
+  const lbl = document.getElementById('choicesLabel');
+  if (lbl) lbl.textContent = q.choiceSet === 'interest'
+    ? 'Select the correct INTEREST (A–J)'
+    : 'Select the correct ESTATE (A–M)';
+
+  // Choices
+  const container = document.getElementById('choicesContainer');
+  container.innerHTML = '';
+  q.choices.forEach(letter => {
+    const isSelected = ua.selected === letter;
+    const submitted = ua.submitted;
+    let cls = 'choice';
+    if (submitted) cls += ' disabled';
+    if (isSelected) {
+      cls += submitted
+        ? (letter === q.answer ? ' correct-answer' : ' wrong-answer')
+        : ' selected';
+    }
+    if (submitted && letter === q.answer) cls += ' correct-answer';
+
+    container.innerHTML += `
+      <div class="${cls}" onclick="selectChoice('${letter}', this)" data-letter="${letter}">
+        <div class="choice-letter">${letter}</div>
+        <div class="choice-text">${getLabels(q)[letter]}</div>
+      </div>`;
+  });
+
+  // Explanation
+  const expBox = document.getElementById('explanationBox');
+  const expIcon = document.getElementById('expIcon');
+  const expTitle = document.getElementById('expTitle');
+  const expText = document.getElementById('expText');
+  const expAnswer = document.getElementById('expAnswer');
+
+  if (ua.submitted) {
+    const correct = ua.selected === q.answer;
+    expBox.className = 'explanation show ' + (correct ? 'correct-exp' : 'incorrect-exp');
+    expIcon.textContent = correct ? '✓' : '✗';
+    expTitle.textContent = correct ? 'Correct!' : 'Incorrect';
+    expText.textContent = q.explanation;
+    expAnswer.textContent = 'Correct Answer: ' + q.answerLabel;
+  } else {
+    expBox.className = 'explanation';
+  }
+
+  // Buttons
+  const btnSubmit = document.getElementById('btnSubmit');
+  const btnNext = document.getElementById('btnNext');
+  btnSubmit.style.display = ua.submitted ? 'none' : 'inline-flex';
+  btnSubmit.disabled = !ua.selected;
+  btnNext.style.display = ua.submitted ? 'inline-flex' : 'none';
+  btnNext.textContent = idx < questions.length - 1 ? 'Next →' : 'Finish';
+
+  // Top progress
+  document.getElementById('topProgress').textContent = `Question ${idx + 1} of ${questions.length}`;
+  document.getElementById('navCenter').textContent = `${idx + 1} / ${questions.length}`;
+
+  // Score
+  updateTopScore();
+
+  // Sidebar active
+  document.querySelectorAll('.q-item').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════════════
+function selectChoice(letter, el) {
+  const q = questions[currentIdx];
+  const ua = userAnswers[q.id] || {};
+  if (ua.submitted) return;
+
+  userAnswers[q.id] = { ...ua, selected: letter };
+
+  document.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btnSubmit').disabled = false;
+}
+
+function submitAnswer() {
+  const q = questions[currentIdx];
+  const ua = userAnswers[q.id];
+  if (!ua || !ua.selected) return;
+
+  userAnswers[q.id] = { ...ua, submitted: true };
+  renderQuestion(currentIdx);
+  updateSidebarItem(currentIdx);
+  updateStats();
+}
+
+function navigate(dir) {
+  const newIdx = currentIdx + dir;
+  if (newIdx < 0) return;
+  if (newIdx >= questions.length) {
+    showResults();
+    return;
+  }
+  renderQuestion(newIdx);
+}
+
+function navigate_to(idx) {
+  renderQuestion(idx);
+}
+
+// ═══════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════
+function updateStats() {
+  let correct = 0, incorrect = 0;
+  questions.forEach(q => {
+    const ua = userAnswers[q.id];
+    if (ua && ua.submitted) {
+      if (ua.selected === q.answer) correct++;
+      else incorrect++;
+    }
+  });
+  const remaining = questions.length - correct - incorrect;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statIncorrect').textContent = incorrect;
+  document.getElementById('statRemaining').textContent = remaining;
+  const pct = Math.round(((correct + incorrect) / questions.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function updateTopScore() {
+  let correct = 0, total = 0;
+  questions.forEach(q => {
+    const ua = userAnswers[q.id];
+    if (ua && ua.submitted) {
+      total++;
+      if (ua.selected === q.answer) correct++;
+    }
+  });
+  document.getElementById('topScore').textContent = total === 0 ? '—' : `${correct}/${total}`;
+}
+
+// ═══════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════
+function showResults() {
+  let correct = 0, incorrect = 0, skipped = 0;
+  questions.forEach(q => {
+    const ua = userAnswers[q.id];
+    if (!ua || !ua.submitted) skipped++;
+    else if (ua.selected === q.answer) correct++;
+    else incorrect++;
+  });
+  const total = correct + incorrect;
+  const pct = total === 0 ? 0 : Math.round((correct / total) * 100);
+
+  document.getElementById('questionView').style.display = 'none';
+  document.getElementById('resultsView').className = 'results-screen show';
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resRaw').textContent = `${correct} of ${total} answered`;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resIncorrect').textContent = incorrect;
+  document.getElementById('resSkipped').textContent = skipped;
+}
+
+function restartQuiz() {
+  userAnswers = {};
+  questions = [...ALL_QUESTIONS];
+  currentIdx = 0;
+  document.getElementById('questionView').style.display = 'block';
+  document.getElementById('resultsView').className = 'results-screen';
+  buildSidebar();
+  renderQuestion(0);
+}
+
+function reviewIncorrect() {
+  const incorrect = ALL_QUESTIONS.filter(q => {
+    const ua = userAnswers[q.id];
+    return ua && ua.submitted && ua.selected !== q.answer;
+  });
+  if (incorrect.length === 0) { alert('No incorrect answers to review!'); return; }
+  questions = incorrect;
+  userAnswers = {};
+  currentIdx = 0;
+  document.getElementById('questionView').style.display = 'block';
+  document.getElementById('resultsView').className = 'results-screen';
+  buildSidebar();
+  renderQuestion(0);
+}
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
